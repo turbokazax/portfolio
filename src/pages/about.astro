@@ -1,24 +1,23 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { profile } from "../data/cv";
 ---
 
 <Layout
   title="About — Arnur Jumabekov"
-  description="Undergrad researcher at the intersection of computer vision and robotics — medical image analysis, robotic control, and the perception-action loop."
+  description={profile.description}
   active="main"
 >
   <section class="about-page">
     <h2 class="content-heading">About</h2>
     <p class="lede">
-      I'm an undergraduate researcher working at the intersection of computer
-      vision and robotics — building models that read medical images and
-      control systems that move robots with precision.
+      {profile.introduction}
     </p>
     <p class="muted body-text">
-      My current focus is the perception-action loop: a vision model that
-      detects disease in chest X-rays, and a control stack that turns motor
-      commands into accurate motion. Both demand clean code, careful
-      experiments, and results that survive contact with the data.
+      I’m interested in how to tell when a model or robot is working well.
+      For a pneumonia detector, I measured how often it flagged healthy scans.
+      For a tensegrity robot, I compared actuator readings with independent
+      motion capture.
     </p>
 
     <hr class="hairline" />
@@ -29,12 +28,13 @@ import Layout from "../layouts/Layout.astro";
         <div class="entry-main">
           <h3 class="entry-title">Medical Image Analysis</h3>
           <p class="entry-meta">
-            <span class="venue mono">Hybrid CNN-ViT architectures · Jun 2024 – May 2025</span>
+            <span class="venue mono">WeCAViT · PneumoniaMNIST</span>
           </p>
           <p class="entry-desc muted">
-            Designing and ablating hybrid vision models for pneumonia detection
-            in chest X-rays — published work on weighting CNN features before
-            vision-transformer encoding.
+            In one WeCAViT experiment, I moved batch normalization before
+            attention. That change improved pneumonia detection accuracy
+            by 4.01 percentage points.
+            <a href="/#publications">View the paper and citation</a>.
           </p>
         </div>
       </li>
@@ -42,12 +42,13 @@ import Layout from "../layouts/Layout.astro";
         <div class="entry-main">
           <h3 class="entry-title">Robotic Control</h3>
           <p class="entry-meta">
-            <span class="venue mono">Dynamixel motors · path following · Aug 2025 – May 2026</span>
+            <span class="venue mono">ARMS Lab · Nazarbayev University</span>
           </p>
           <p class="entry-desc muted">
-            Building a Python API to control Dynamixel DC motors and writing
-            custom path-following algorithms for a pipe-inspection robot at
-            Nazarbayev University's ARMS Lab.
+            I used calculus to plan how the inspection arm should follow a path
+            inside a pipe. I also built software to synchronize its motors and
+            stream their readings over the network.
+            <a href="/#cv">View my robotics experience</a>.
           </p>
         </div>
       </li>

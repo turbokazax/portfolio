@@ -7,7 +7,8 @@
   Usage: npm run build && npm test
 */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join } from "node:path";
+import { html as htmlNames, parse } from "parse5";
 
 const DIST = "dist";
 const failures = [];
@@ -38,9 +39,52 @@ const htmlFiles = [];
 const read = (p) => readFileSync(p, "utf8");
 const home = read(join(DIST, "index.html"));
 
+const attr = (node, name) => node?.attrs?.find((a) => a.name === name && !a.namespace)?.value;
+const nonVisibleTags = new Set(["head", "script", "style", "noscript", "title", "desc"]);
+function* descendants(node, visibleOnly = false) {
+  for (const child of node.childNodes ?? []) {
+    if (visibleOnly && (attr(child, "hidden") !== undefined || nonVisibleTags.has(child.tagName))) continue;
+    yield child;
+    yield* descendants(child, visibleOnly);
+  }
+}
+
+const cvFile = "arnur-jumabekov-cv.pdf";
+const homepageUrl = new URL("https://jubaportfolio.vercel.app/");
+const document = parse(home);
+const base = [...descendants(document)].find((node) =>
+  node.namespaceURI === htmlNames.NS.HTML && node.tagName === "base" && attr(node, "href") !== undefined
+);
+const baseUrl = URL.parse(attr(base, "href") ?? "", homepageUrl);
+const documentUrl = baseUrl && !["data:", "javascript:"].includes(baseUrl.protocol) ? baseUrl : homepageUrl;
+const cvLinks = [...descendants(document, true)].filter((node) => {
+  if (node.namespaceURI !== htmlNames.NS.HTML || node.tagName !== "a") return false;
+  const label = [...descendants(node, true)].map((child) => child.tagName === "br" ? " " : child.value ?? "").join("");
+  return label.replace(/\s+/g, " ").trim() === "Download CV";
+});
+const [cvLink] = cvLinks;
+const cvHref = attr(cvLink, "href");
+const cvUrl = cvHref === undefined ? null : URL.parse(cvHref, documentUrl);
+
+const readCv = (dir) => {
+  const path = join(dir, cvFile);
+  return statSync(path, { throwIfNoEntry: false })?.isFile() ? readFileSync(path) : null;
+};
+const publicCv = readCv("public");
+const builtCv = readCv(DIST);
+
 console.log("\nassets");
-check("CV PDF is published", existsSync(join(DIST, "arnur-jumabekov-cv.pdf")));
-check("CV download link points at it", home.includes('href="/arnur-jumabekov-cv.pdf"'));
+check("CV PDF exists in public", publicCv !== null);
+check("CV PDF is published", builtCv !== null);
+if (builtCv) check("published CV has a PDF signature", builtCv.subarray(0, 5).toString() === "%PDF-");
+if (publicCv && builtCv) check("published CV matches public CV byte-for-byte", builtCv.equals(publicCv));
+check('homepage has one visible "Download CV" anchor', cvLinks.length === 1, `found ${cvLinks.length}`);
+check('"Download CV" has a download attribute', attr(cvLink, "download") !== undefined);
+check(
+  '"Download CV" resolves to the same-origin CV PDF',
+  cvUrl?.origin === homepageUrl.origin && cvUrl.pathname === `/${cvFile}`,
+  cvUrl?.href ?? cvHref ?? "missing href"
+);
 check("og-image.png is published", existsSync(join(DIST, "og-image.png")));
 
 console.log("\ndrafts stay unpublished");

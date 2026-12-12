@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import {
+  profile,
   publication,
   education,
   experience,
@@ -16,49 +17,44 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 );
 ---
 
-<Layout title="Arnur Jumabekov — Researcher" description="Machine learning, computer vision, and robotics. IEEE-published work on medical image analysis and robotic control." active="main">
+<Layout title="Arnur Jumabekov — Researcher" description={profile.description} active="main">
   <!-- JSON-LD Person schema -->
   <script type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Person",
     "name": "Arnur Jumabekov",
     "url": "https://jubaportfolio.vercel.app/",
-    "description": "Undergraduate researcher in machine learning, computer vision, and robotics. Published work on medical image analysis and robotic control.",
+    "description": profile.description,
+    "email": profile.email,
     "affiliation": {
       "@type": "CollegeOrUniversity",
-      "name": "The Chinese University of Hong Kong"
+      "name": profile.university
     },
-    "sameAs": [
-      "https://linkedin.com/in/arnurjumabekov",
-      "https://github.com/turbokazax",
-      "https://orcid.org/0009-0006-2199-6865"
-    ]
+    "sameAs": [profile.linkedin, profile.github, profile.orcid]
   })} />
 
   <!-- MAIN / ABOUT -->
   <section class="page-section" id="main">
     <h2 class="content-heading">About Me</h2>
     <p class="lede">
-      An undergraduate researcher working on machine learning, computer vision,
-      and robotics. I build models that detect disease in chest X-rays and
-      control systems that move robots with precision — and I publish what the
-      experiments actually show.
+      {profile.introduction}
     </p>
     <p class="muted body-text">
-      The through-line is perception that leads to action: a model that sees
-      better, or a robot that moves more accurately. I pursue it through clean
-      code, rigorous experiments, and reproducible results.
+      I’ve built models to detect pneumonia in chest X-rays, written control
+      software for inspection robots and studied how early activity predicts
+      subscription churn.
     </p>
 
     <div class="seeking">
       <p class="body-text">
-        <strong>Currently seeking:</strong> summer 2027 quant and machine-learning
-        internships — Hong Kong, Singapore, London, or remote.
+        I’m open to <strong>research internships from May 2027</strong> for up to
+        six months in machine learning, computer vision, embodied AI and
+        quantitative research. I’m based in Hong Kong and open to Singapore.
       </p>
       <div class="score-chips">
-        <a class="chip mono" href="mailto:arnurjumabekov@gmail.com?subject=Research%20internship">Research internships</a>
-        <a class="chip mono" href="mailto:arnurjumabekov@gmail.com?subject=Research%20assistant%20position">RA positions</a>
-        <a class="chip mono" href="mailto:arnurjumabekov@gmail.com?subject=Collaboration">Collaboration</a>
+        <a class="chip mono" href={`mailto:${profile.email}?subject=Research%20internship`}>Research internships</a>
+        <a class="chip mono" href={`mailto:${profile.email}?subject=Research%20assistant%20position`}>RA positions</a>
+        <a class="chip mono" href={`mailto:${profile.email}?subject=Collaboration`}>Collaboration</a>
       </div>
     </div>
 
@@ -155,6 +151,11 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
             </p>
             <p class="entry-desc muted">{item.desc}</p>
           </div>
+          {item.code && (
+            <div class="entry-links">
+              <a class="chip mono" href={item.code} aria-label={`Code for ${item.codeLabel}`}>Code</a>
+            </div>
+          )}
         </li>
       ))}
     </ol>
@@ -179,11 +180,10 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
 
     <h2 class="content-heading">CV &amp; Portfolio</h2>
     <p class="lede">
-      A one-page CV covering research, projects, and technical experience — and
-      a slide deck of my robotics &amp; project work.
+      Download my one-page CV or view slides from my robotics and engineering projects.
     </p>
     <div class="cv-downloads">
-      <a href="/arnur-jumabekov-cv.pdf" class="download-chip mono">
+      <a href="/arnur-jumabekov-cv.pdf" download class="download-chip mono">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download CV
       </a>
@@ -208,7 +208,13 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
               <span class="mono">{item.dates}</span>
             </p>
             <p class="entry-desc muted">{item.desc}</p>
+            {item.detail && <p class="entry-desc muted">{item.detail}</p>}
           </div>
+          {item.code && (
+            <div class="entry-links">
+              <a class="chip mono" href={item.code} aria-label={`Code for ${item.title}`}>Code</a>
+            </div>
+          )}
         </li>
       ))}
     </ol>
@@ -228,6 +234,11 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
             </p>
             <p class="entry-desc muted">{item.desc}</p>
           </div>
+          {item.code && (
+            <div class="entry-links">
+              <a class="chip mono" href={item.code} aria-label={`Code for ${item.codeLabel}`}>Code</a>
+            </div>
+          )}
         </li>
       ))}
     </ol>

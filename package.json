@@ -18,5 +18,8 @@
     "@astrojs/sitemap": "^3.7.3",
     "@vercel/analytics": "^2.0.1",
     "astro": "^7.1.6"
+  },
+  "devDependencies": {
+    "parse5": "7.3.0"
   }
 }
