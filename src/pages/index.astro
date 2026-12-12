@@ -294,8 +294,9 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
         status.textContent = "Select the citation above to copy it manually.";
       }
     });
-    copy.closest("details")?.addEventListener("toggle", () => {
-      status.textContent = "";
+    const details = copy.closest("details");
+    details?.addEventListener("toggle", () => {
+      if (!details.open) status.textContent = "";
     });
   }
 </script>
