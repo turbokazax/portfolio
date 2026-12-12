@@ -57,11 +57,30 @@ const base = [...descendants(document)].find((node) =>
 );
 const baseUrl = URL.parse(attr(base, "href") ?? "", homepageUrl);
 const documentUrl = baseUrl && !["data:", "javascript:"].includes(baseUrl.protocol) ? baseUrl : homepageUrl;
-const cvLinks = [...descendants(document, true)].filter((node) => {
-  if (node.namespaceURI !== htmlNames.NS.HTML || node.tagName !== "a") return false;
-  const label = [...descendants(node, true)].map((child) => child.tagName === "br" ? " " : child.value ?? "").join("");
-  return label.replace(/\s+/g, " ").trim() === "Download CV";
-});
+function label(node) {
+  return [...descendants(node, true)]
+    .map((child) => child.tagName === "br" ? " " : child.value ?? "")
+    .join("").replace(/\s+/g, " ").trim();
+}
+
+const elements = [...descendants(document, true)];
+const anchors = elements.filter((node) => node.namespaceURI === htmlNames.NS.HTML && node.tagName === "a");
+const cvLinks = anchors.filter((node) => label(node) === "Download CV");
+const paper = anchors.find((node) => label(node) === "View paper");
+const paperUrl = attr(paper, "href");
+const bibtex = elements.find((node) => node.tagName === "code" && label(node).includes("@inproceedings"));
+check(
+  "View paper and BibTeX share a DOI",
+  paperUrl?.startsWith("https://doi.org/10.") && bibtex &&
+    label(bibtex).includes(paperUrl) && label(bibtex).includes(`{${paperUrl.slice("https://doi.org/".length)}}`)
+);
+const repositories = anchors.filter((node) => attr(node, "href")?.startsWith("https://github.com/turbokazax/"));
+check(
+  "each repository has a visible, project-specific action",
+  repositories.length >= 6 && repositories.every((node) =>
+    label(node) === "View code on GitHub" && attr(node, "aria-label")?.startsWith("View code on GitHub for ")
+  )
+);
 const [cvLink] = cvLinks;
 const cvHref = attr(cvLink, "href");
 const cvUrl = cvHref === undefined ? null : URL.parse(cvHref, documentUrl);
@@ -114,6 +133,15 @@ for (const file of htmlFiles) {
   check(`${file}: no homepage-only fragment hrefs`, !fragmentOnly);
 }
 check("homepage renders every nav target", ["main", "publications", "projects", "cv", "blog"].every((id) => home.includes(`id="${id}"`)));
+const cvNav = anchors.find((node) => attr(node, "data-nav") === "cv");
+const cvSection = elements.find((node) => attr(node, "id") === "cv");
+const cvHeading = cvSection?.childNodes.find((node) => node.tagName === "h2");
+check(
+  "CV navigation lands directly on the download section",
+  attr(cvNav, "href") === "/#cv" && label(cvNav) === "CV" &&
+    cvHeading && label(cvHeading) === "CV & Portfolio" &&
+    [...descendants(cvSection)].includes(cvLink)
+);
 
 console.log("\nno placeholder or contradicted content");
 const allHtml = htmlFiles.map(read).join("\n");

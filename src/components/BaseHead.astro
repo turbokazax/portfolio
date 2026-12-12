@@ -42,7 +42,12 @@ const pageUrl = Astro.url.href;
 -->
 <script is:inline>
   (function () {
-    const stored = localStorage.getItem("theme");
+    let stored;
+    try {
+      stored = localStorage.getItem("theme");
+    } catch {
+      // Storage is optional. Respect the system theme when it is blocked.
+    }
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.setAttribute(
       "data-theme",

@@ -50,27 +50,27 @@ import "../styles/global.css";
         display: inline-block;
         font-family: var(--font-mono);
         font-size: var(--text-sm);
-        color: var(--accent);
+        color: var(--link);
         text-decoration: none;
         padding: var(--space-2) var(--space-4);
         border: 1px solid var(--hairline);
-        border-radius: var(--radius-full);
+        border-radius: var(--radius-sm);
         transition: border-color var(--duration-fast) var(--ease-out),
           background var(--duration-fast) var(--ease-out);
       }
 
       .home:hover {
-        border-color: var(--accent);
+        border-color: var(--link);
         background: var(--accent-soft);
         opacity: 1;
       }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <p class="code">404</p>
+    <main class="wrap">
+      <h1 class="code">404</h1>
       <p class="msg">The page you're looking for doesn't exist.</p>
       <a href="/" class="home">&larr; Back to home</a>
-    </div>
+    </main>
   </body>
 </html>

@@ -1,0 +1,52 @@
+---
+import { icons } from "./icons.js";
+
+interface Props {
+  href: string;
+  project?: string;
+}
+
+const { href, project } = Astro.props;
+---
+
+<a class="resource-link" href={href} aria-label={project ? `View code on GitHub for ${project}` : undefined}>
+  {project ? (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d={icons.github} />
+    </svg>
+  ) : (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+      <path d="M14 2H5v20h14V7z M14 2v5h5 M8 12h8 M8 16h6" />
+    </svg>
+  )}
+  {project ? "View code on GitHub" : "View paper"}
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 13 13 3M4 3h9v9" />
+  </svg>
+</a>
+
+<style>
+  .resource-link {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
+    border-radius: var(--radius-sm);
+    color: color-mix(in srgb, var(--accent) 75%, var(--ink));
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: border-color var(--duration-fast), background var(--duration-fast);
+  }
+
+  .resource-link:hover,
+  .resource-link:focus-visible {
+    opacity: 1;
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 15%, var(--bg));
+  }
+</style>

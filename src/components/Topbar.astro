@@ -8,14 +8,15 @@ const { active = "", links } = Astro.props;
 ---
 
 <header class="topbar">
-  <div class="topbar-left" aria-label="Sections">
+  <div class="topbar-left">
     <a href="/" class="topbar-name">Arnur Jumabekov</a>
     <span class="topbar-divider" aria-hidden="true"></span>
     <nav class="topbar-nav" aria-label="Sections">
       {links.map((link) => (
         <a
           href={`/#${link.id}`}
-          class={`topbar-link${active === link.id ? " active" : ""}`}
+          class="topbar-link"
+          aria-current={active === link.id ? "location" : undefined}
           data-nav={link.id}
         >
           {link.label}
@@ -25,7 +26,7 @@ const { active = "", links } = Astro.props;
   </div>
   <button
     class="theme-toggle"
-    onclick="toggleTheme()"
+    type="button"
     aria-label="Toggle dark theme"
     aria-pressed="false"
     title="Toggle theme"
@@ -36,20 +37,42 @@ const { active = "", links } = Astro.props;
 </header>
 
 <script>
-  function syncPressed(theme) {
-    document
-      .querySelector(".theme-toggle")
-      ?.setAttribute("aria-pressed", String(theme === "dark"));
-  }
+  const toggle = document.querySelector(".theme-toggle");
+  const html = document.documentElement;
+  toggle?.setAttribute("aria-pressed", String(html.dataset.theme === "dark"));
+  toggle?.addEventListener("click", () => {
+    const theme = html.dataset.theme === "dark" ? "light" : "dark";
+    html.dataset.theme = theme;
+    toggle.setAttribute("aria-pressed", String(theme === "dark"));
+    try {
+      localStorage.setItem("theme", theme);
+    } catch {
+      // The toggle still works for this page if storage is blocked.
+    }
+  });
 
-  function toggleTheme() {
-    const html = document.documentElement;
-    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    html.setAttribute("data-theme", next);
-    localStorage.setItem("theme", next);
-    syncPressed(next);
+  // Track visible homepage sections without changing native anchor history.
+  const sections = Array.from(document.querySelectorAll<HTMLElement>(".page-section"));
+  const header = document.querySelector(".topbar");
+  if (sections.length && header) {
+    const links = document.querySelectorAll<HTMLAnchorElement>("[data-nav]");
+    let current = "";
+    function updateSection() {
+      const atEnd = window.scrollY + window.innerHeight >= html.scrollHeight - 1;
+      const threshold = header!.getBoundingClientRect().bottom + 32;
+      const section = atEnd ? sections.at(-1) : sections.findLast(
+        (item) => item.getBoundingClientRect().top <= threshold
+      );
+      const id = section?.id ?? "";
+      if (id === current) return;
+      current = id;
+      for (const link of links) {
+        if (link.dataset.nav === id) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+    window.addEventListener("scroll", updateSection, { passive: true });
+    window.addEventListener("resize", updateSection);
+    updateSection();
   }
-
-  window.toggleTheme = toggleTheme;
-  syncPressed(document.documentElement.getAttribute("data-theme"));
 </script>

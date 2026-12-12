@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
+import ResourceLink from "../components/ResourceLink.astro";
 import {
   profile,
   publication,
@@ -51,10 +52,16 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
         six months in machine learning, computer vision, embodied AI and
         quantitative research. I’m based in Hong Kong and open to Singapore.
       </p>
-      <div class="score-chips">
-        <a class="chip mono" href={`mailto:${profile.email}?subject=Research%20internship`}>Research internships</a>
-        <a class="chip mono" href={`mailto:${profile.email}?subject=Research%20assistant%20position`}>RA positions</a>
-        <a class="chip mono" href={`mailto:${profile.email}?subject=Collaboration`}>Collaboration</a>
+      <div class="contact-actions">
+        {["Research internship", "Research assistant position", "Collaboration"].map((subject) => (
+          <a href={`mailto:${profile.email}?subject=${encodeURIComponent(subject)}`} aria-label={`Email me — ${subject}`}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m3 6 9 7 9-7" />
+            </svg>
+            {subject}
+          </a>
+        ))}
       </div>
     </div>
 
@@ -102,7 +109,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
             <p class="entry-meta">
               <span class="venue mono">{item.meta}</span>
             </p>
-            <p class="entry-desc muted">{item.desc}</p>
+            {item.desc && <p class="entry-desc muted">{item.desc}</p>}
           </div>
         </li>
       ))}
@@ -115,29 +122,26 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
     <ol class="entry-list">
       <li class="entry">
         <div class="entry-main">
-          <h3 class="entry-title">
-            <a href={publication.url}>{publication.title}</a>
-          </h3>
+          <h3 class="entry-title">{publication.title}</h3>
           <p class="entry-meta">
             <span class="authors">{publication.authors}</span>
-            <span class="sep">·</span>
             <span class="venue mono">{publication.venue}</span>
           </p>
           <p class="entry-desc muted">{publication.desc}</p>
-          <details class="bibtex">
-            <summary class="mono">BibTeX</summary>
-            <pre><code>{publication.bibtex}</code></pre>
-          </details>
         </div>
-        <div class="entry-links">
-          <a href={publication.url} class="chip mono">DOI</a>
-        </div>
+        <ResourceLink href={publication.url} />
+        <details class="bibtex">
+          <summary>Cite this paper (BibTeX)</summary>
+          <pre><code>{publication.bibtex}</code></pre>
+          <button type="button" hidden>Copy BibTeX</button>
+          <span role="status"></span>
+        </details>
       </li>
     </ol>
   </section>
 
-  <!-- CV -->
-  <section class="page-section" id="cv">
+  <!-- EXPERIENCE -->
+  <section class="page-section" id="experience">
     <h2 class="content-heading">Research &amp; Engineering Experience</h2>
     <ol class="entry-list">
       {experience.map((item) => (
@@ -151,11 +155,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
             </p>
             <p class="entry-desc muted">{item.desc}</p>
           </div>
-          {item.code && (
-            <div class="entry-links">
-              <a class="chip mono" href={item.code} aria-label={`Code for ${item.codeLabel}`}>Code</a>
-            </div>
-          )}
+          {item.code && <ResourceLink href={item.code} project={item.codeLabel} />}
         </li>
       ))}
     </ol>
@@ -175,21 +175,23 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
         </li>
       ))}
     </ol>
+  </section>
 
-    <hr class="hairline" />
+  <hr class="hairline" />
 
+  <section class="page-section" id="cv">
     <h2 class="content-heading">CV &amp; Portfolio</h2>
     <p class="lede">
       Download my one-page CV or view slides from my robotics and engineering projects.
     </p>
     <div class="cv-downloads">
-      <a href="/arnur-jumabekov-cv.pdf" download class="download-chip mono">
+      <a href="/arnur-jumabekov-cv.pdf" download class="download-chip">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         Download CV
       </a>
-      <a href="https://docs.google.com/presentation/d/13nTo5pTaWjoK3b-0OeL3S1p8OkDk3izQJ1a37izX4Jc/edit?usp=sharing" class="download-chip download-chip--ghost mono" target="_blank" rel="noopener noreferrer">
+      <a href="https://docs.google.com/presentation/d/13nTo5pTaWjoK3b-0OeL3S1p8OkDk3izQJ1a37izX4Jc/edit?usp=sharing" class="download-chip download-chip--ghost" target="_blank" rel="noopener noreferrer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8 21 12 17 16 21"/><line x1="12" y1="12" x2="12" y2="17"/></svg>
-        STEM Portfolio
+        View robotics slides
       </a>
     </div>
   </section>
@@ -210,11 +212,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
             <p class="entry-desc muted">{item.desc}</p>
             {item.detail && <p class="entry-desc muted">{item.detail}</p>}
           </div>
-          {item.code && (
-            <div class="entry-links">
-              <a class="chip mono" href={item.code} aria-label={`Code for ${item.title}`}>Code</a>
-            </div>
-          )}
+          {item.code && <ResourceLink href={item.code} project={item.title} />}
         </li>
       ))}
     </ol>
@@ -234,11 +232,7 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
             </p>
             <p class="entry-desc muted">{item.desc}</p>
           </div>
-          {item.code && (
-            <div class="entry-links">
-              <a class="chip mono" href={item.code} aria-label={`Code for ${item.codeLabel}`}>Code</a>
-            </div>
-          )}
+          {item.code && <ResourceLink href={item.code} project={item.codeLabel} />}
         </li>
       ))}
     </ol>
@@ -279,31 +273,122 @@ const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
         ))}
       </ol>
     )}
+    <p class="blog-links">
+      <a href="/blog/">Blog archive</a>
+      <a href="/blog/rss.xml">RSS feed</a>
+    </p>
   </section>
 </Layout>
 
+<script>
+  const copy = document.querySelector<HTMLButtonElement>(".bibtex button");
+  const citation = document.querySelector(".bibtex code");
+  const status = document.querySelector(".bibtex [role=status]");
+  if (copy && citation && status && navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(citation.textContent ?? "");
+        status.textContent = "Copied";
+      } catch {
+        status.textContent = "Select the citation above to copy it manually.";
+      }
+    });
+    copy.closest("details")?.addEventListener("toggle", () => {
+      status.textContent = "";
+    });
+  }
+</script>
+
 <style>
   .seeking {
+    container-type: inline-size;
     margin-top: var(--space-6);
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
   }
 
-  .bibtex {
+  .contact-actions,
+  .blog-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .contact-actions a,
+  .bibtex button {
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg-elevated);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--hairline);
+    color: var(--link);
+    font: 500 var(--text-sm) var(--font-body);
+    cursor: pointer;
+    min-height: 44px;
+  }
+
+  .contact-actions a,
+  .blog-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .contact-actions a:hover,
+  .bibtex button:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  @container (max-width: 36rem) {
+    .contact-actions {
+      flex-direction: column;
+      max-width: 24rem;
+    }
+  }
+
+  #publications .entry-meta {
+    flex-direction: column;
+  }
+
+  .blog-links {
     margin-top: var(--space-3);
+    gap: var(--space-5);
+  }
+
+  .blog-links a {
+    min-height: 44px;
+    font-size: var(--text-sm);
+  }
+
+  .bibtex {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
   }
 
   .bibtex summary {
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
+    width: fit-content;
+    padding: var(--space-3) 0;
+    font-weight: 500;
+    color: var(--link);
     cursor: pointer;
   }
 
+  .bibtex summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .bibtex button {
+    margin: var(--space-2) var(--space-2) 0 0;
+  }
+
   .bibtex pre {
-    margin: var(--space-2) 0 0;
+    margin: 0;
     padding: var(--space-3);
-    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     line-height: 1.6;

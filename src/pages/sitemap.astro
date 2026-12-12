@@ -5,8 +5,6 @@ import { getCollection } from "astro:content";
 const posts = (await getCollection("blog", ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
-
-const domain = "https://jubaportfolio.vercel.app";
 ---
 
 <Layout
@@ -17,8 +15,7 @@ const domain = "https://jubaportfolio.vercel.app";
   <section class="sitemap">
     <h2 class="content-heading">Sitemap</h2>
     <p class="lede">
-      Every page on this site. For search engines, see the
-      <a href="/sitemap-index.xml" class="sitemap-xml-link">XML&nbsp;sitemap</a>.
+      Every page on this site. For search engines, see the <a href="/sitemap-index.xml">XML&nbsp;sitemap</a>.
     </p>
 
     <hr class="hairline" />
@@ -43,6 +40,8 @@ const domain = "https://jubaportfolio.vercel.app";
 
     <h3 class="sitemap-group-label">Blog</h3>
     <ul class="sitemap-list">
+      <li class="sitemap-item"><a href="/blog/">Blog archive</a></li>
+      <li class="sitemap-item"><a href="/blog/rss.xml">RSS feed</a></li>
       {
         posts.map((post) => (
           <li class="sitemap-item">
@@ -108,28 +107,17 @@ const domain = "https://jubaportfolio.vercel.app";
     font-weight: 500;
     letter-spacing: -0.01em;
     color: var(--ink);
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
     transition: color var(--duration-fast) var(--ease-out);
   }
 
   .sitemap-item a:hover {
-    color: var(--accent);
+    color: var(--link);
     opacity: 1;
   }
 
   .sitemap-desc {
     font-size: var(--text-sm);
-  }
-
-  .sitemap-xml-link {
-    font-weight: 500;
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  .sitemap-xml-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    opacity: 1;
   }
 </style>

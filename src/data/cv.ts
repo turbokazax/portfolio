@@ -35,8 +35,10 @@ export const education = [
     title: "BSc in Mathematics and Information Engineering",
     org: profile.university,
     dates: "Year 1 · Expected Jul 2030",
-    desc: "I hold CUHK Admission and Engineering Faculty scholarships. My coursework includes Honours Mathematics, Statistics and Programming in C.",
-    scoreGroups: [],
+    desc: "I hold CUHK Admission and Engineering Faculty scholarships.",
+    scoreGroups: [
+      { label: "Coursework", scores: ["Honours Mathematics", "Statistics", "Programming in C"] },
+    ],
   },
   {
     title: "High School Diploma (International A-Levels)",
@@ -112,8 +114,8 @@ export const projects = [
     title: "The Retention Architect",
     stack: "Python, CatBoost, Optuna, SHAP",
     dates: "Apr 2026",
-    desc: "I built a CatBoost model to predict retention, voluntary cancellation or involuntary churn from the first 14 days of activity. I joined six event tables to derive 217 features for 90,000 users. Our team placed in the top 15 of 60 in HackNU’s Higgsfield AI track.",
-    detail: "I trained on August–October sign-ups. With 50 Optuna trials, weighted F1 rose from 0.5236 to 0.5355 on the November validation cohort. On a separate blind test of 7,000 users, weighted F1 was 0.4733. I used SHAP to explain individual predictions.",
+    desc: "We placed in the top 15 of 60 teams in HackNU’s Higgsfield AI track. We built a CatBoost model to predict retention, voluntary cancellation or involuntary churn from the first 14 days of activity. We joined six event tables to derive 217 features for 90,000 users.",
+    detail: "We trained on August–October sign-ups and tuned the model over 50 Optuna trials. Weighted F1 rose from 0.5236 to 0.5355 on the November validation cohort. On a separate blind test of 7,000 users, weighted F1 was 0.4733. We used SHAP to explain individual predictions.",
     code: `${profile.github}/higgsfield_user_retention_hackathon`,
   },
   {
@@ -160,13 +162,29 @@ export const honors = [
     desc: "I placed in the top 20 nationally out of 7,000+ initial entrants.",
   },
   {
-    title: "Mathematics Olympiads",
-    meta: "2022–2024",
-    desc: "I placed in the top 54 of 2,000+ students in Kazakhstan’s national round of the 2023 Asian Pacific Mathematics Olympiad. I earned silver at the Iranian Geometry Olympiad in 2024 and the Sharygin Geometry Olympiad in 2022.",
+    title: "Asian Pacific Mathematics Olympiad (APMO)",
+    meta: "Kazakhstan · 2022–2023",
+    desc: "In 2023, I placed in the top 54 of 2,000+ students in Kazakhstan’s national round.",
   },
   {
-    title: "Physics & Machine Learning Olympiads",
+    title: "Iranian Geometry Olympiad — Silver",
+    meta: "Kazakhstan round · 2024",
+  },
+  {
+    title: "Sharygin Geometry Olympiad — Silver",
+    meta: "Senior League · 2022",
+  },
+  {
+    title: "International Zhautykov Olympiad — Qualifier",
+    meta: "2022–2024",
+  },
+  {
+    title: "British Physics Olympiad — Silver",
+    meta: "Round 1 · 2024",
+  },
+  {
+    title: "Fizmat AI Olympiad — Bronze",
     meta: "2024",
-    desc: "Silver, British Physics Olympiad Round 1. Bronze, Fizmat AI Olympiad, a national machine-learning and competitive-programming olympiad: top 13% of 299.",
+    desc: "I placed in the top 13% of 299 in this national machine-learning and competitive-programming olympiad.",
   },
 ];
